@@ -2,26 +2,17 @@
 
 Repo này chứa **skill + CLI toolchain** dùng để viết nguồn mở rộng cho app [vBook](https://vbookapp.com/): template theo từng type, tài liệu API/runtime, REST CLI để test – build – cài vào app, và bộ hướng dẫn cho AI agent.
 
-Nguồn gốc: import từ [kychitoge/vbook-ext](https://github.com/kychitoge/vbook-ext) (phần dev tooling). **Không kèm các extension đã publish** của tác giả cũ — `plugin.json` ở đây là catalog rỗng, do chính bạn lấp đầy bằng `npm run build:catalog`.
+Nguồn gốc: import từ [kychitoge/vbook-ext](https://github.com/kychitoge/vbook-ext) (phần dev tooling), không kèm các extension đã publish của tác giả cũ.
 
 ---
 
-## 1. Link nguồn (catalog)
-
-Thêm vào app vBook: **Cài đặt → Nguồn mở rộng → Thêm nguồn từ link**, dán:
+## 1. Link nguồn
 
 ```
 https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/plugin.json
 ```
 
-`plugin.json` ở gốc repo là catalog do `npm run build:catalog` sinh ra, mỗi mục trỏ tới
-`extensions/<type>/<slug>/plugin.zip` và `icon.png` trong chính repo này. Repo mới chưa có
-nguồn nào nên catalog đang rỗng (`"data": []`) — link dùng được nhưng danh sách sẽ trống
-cho tới khi bạn build và push nguồn đầu tiên lên nhánh `main`.
-
-Nếu bạn đổi tên repo hoặc dùng nhánh khác, sửa `DEFAULT_RAW_BASE` ở
-`tools/cli/build/build-catalog.js:7` (mặc định giờ là `https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main`),
-hoặc đặt `VBOOK_AUTHOR` trong `.env` cho tên tác giả trong manifest.
+Dán vào app vBook: **Cài đặt → Nguồn mở rộng → Thêm nguồn từ link**.
 
 ---
 
@@ -59,7 +50,7 @@ npm run vbook:connect
 docs/                              API contract, Rhino guide, CLI workflow, verify checklist...
 tools/                             CLI repo: scaffold, validate, build, catalog, encrypt
 templates/                         Scaffold 9 type mà `ext:create` copy vào nguồn mới
-plugin.json                        CATALOG công khai — thứ mà link nguồn ở mục 1 trỏ vào
+plugin.json                        CATALOG công khai (link nguồn ở mục 1)
 extensions-src/<type>/<slug>/      NGUỒN ĐANG LÀM (plugin.json + src/ + icon.png) — gitignore
 extensions/<type>/<slug>/          BẢN PHÁT HÀNH — chỉ plugin.zip + icon.png
 AGENTS.md                          Instructions cho AI agent
