@@ -2,8 +2,6 @@
 
 Repo này chứa **skill + CLI toolchain** dùng để viết nguồn mở rộng cho app [vBook](https://vbookapp.com/): template theo từng type, tài liệu API/runtime, REST CLI để test – build – cài vào app, và bộ hướng dẫn cho AI agent.
 
-Nguồn gốc: import từ [kychitoge/vbook-ext](https://github.com/kychitoge/vbook-ext) (phần dev tooling), không kèm các extension đã publish của tác giả cũ.
-
 ---
 
 ## 1. Link nguồn
