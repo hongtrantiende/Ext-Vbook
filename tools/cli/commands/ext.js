@@ -13,11 +13,11 @@ async function handleExtCommand(options, workspaceRoot) {
             interactiveConfig.template = interactiveConfig.fromReference;
         }
         if (!interactiveConfig.author) {
-            interactiveConfig.author = process.env.VBOOK_AUTHOR || 'kychi';
+            interactiveConfig.author = process.env.VBOOK_AUTHOR || 'hongtrantiende';
         }
         await askIfMissing(interactiveConfig, 'name', 'Extension name');
         await askIfMissing(interactiveConfig, 'source', 'Source URL (domain)');
-        await askIfMissing(interactiveConfig, 'author', 'Author', 'kychi');
+        await askIfMissing(interactiveConfig, 'author', 'Author', 'hongtrantiende');
         result = scaffoldExtension(workspaceRoot, interactiveConfig);
     } else {
         result = updateExistingExtension(workspaceRoot, options);

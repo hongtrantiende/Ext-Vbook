@@ -17,7 +17,7 @@ function parseAndNormalizeOptions(workspaceRoot, options = {}) {
   const name = String(options.name || '').trim();
   const type = String(options.type || 'novel').trim();
   const locale = String(options.locale || 'vi_VN').trim();
-  const author = String(options.author || process.env.VBOOK_AUTHOR || 'kychi').trim();
+  const author = String(options.author || process.env.VBOOK_AUTHOR || 'hongtrantiende').trim();
 
   const rawSlug = slugifyName(name).replace(/-/g, '_');
   const authorPrefix = `${slugifyName(author)}_`;

@@ -4,7 +4,7 @@ const { execFileSync } = require('child_process');
 const AdmZip = require('adm-zip');
 const { EXTENSION_TYPES, EXTENSIONS_PUBLIC_DIR, EXTENSIONS_SRC_DIR } = require('../shared/constants');
 
-const DEFAULT_RAW_BASE = 'https://raw.githubusercontent.com/kychitoge/vbook-ext/main';
+const DEFAULT_RAW_BASE = 'https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main';
 
 function safeReadJson(filePath) {
     try {
@@ -182,7 +182,7 @@ function buildCatalog(workspaceRoot) {
     }
 
     const nextRootPlugin = {
-        metadata: existingRoot.metadata || { author: 'kychi', description: '' },
+        metadata: existingRoot.metadata || { author: 'hongtrantiende', description: '' },
         data: updatedData
     };
     fs.writeFileSync(rootPluginPath, JSON.stringify(nextRootPlugin, null, 2) + '\n', 'utf8');

@@ -22,7 +22,7 @@ npm install
 Tạo tệp `.env` tại thư mục gốc để khai báo tên tác giả mặc định khi khởi tạo extension mới và địa chỉ máy chủ thiết bị (nếu không dùng `servers.json`):
 
 ```env
-VBOOK_AUTHOR=kychi
+VBOOK_AUTHOR=hongtrantiende
 VBOOK_SERVER=http://192.168.1.100:8080
 ```
 
