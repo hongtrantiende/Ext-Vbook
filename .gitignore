@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+**/servers.json
+
+# Private extension source & workspaces
+extensions-src/
+extensions/fork/
+extensions/legado/
+extensions/test/
+.private/
+.tea-ext/
+.eve-tts/
+references/
+code-reference/
+clone/
+
+# Encryption / decode temporary outputs
+*_decoded.zip
+encrypt.zip
+*.bundle.js
+*.encrypted.js
+
+# Local tooling, IDE & AI notes
+.vscode/
+.vercel/
+.apk/
+.codebase/
+.agents/decisions.md
+vbook-vscode-tester/
+
+# Logs, reports & OS files
+*.log
+tools/cli/reports/*.json
+duplicate_sources_report.json
+.DS_Store
+Thumbs.db
