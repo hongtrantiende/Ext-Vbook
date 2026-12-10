@@ -144,3 +144,4 @@ Chi tiết: [docs/EXTENSION_DEVELOPMENT_GUIDE.md](docs/EXTENSION_DEVELOPMENT_GUI
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — quy tắc đóng góp / pre-commit
 - [docs/DECRYPTION_PATTERNS.md](docs/DECRYPTION_PATTERNS.md) — xử lý trang web obfuscate
 - [docs/PROMPT_TEMPLATE.md](docs/PROMPT_TEMPLATE.md) — mẫu prompt cho agent
+- [docs/VBOOK_DEVICE_CONNECTION.md](docs/VBOOK_DEVICE_CONNECTION.md) — kết nối & cài nguồn vào app vBook trên điện thoại (API `/api/...`, tunnel, các bẫy khi publish)

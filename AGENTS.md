@@ -30,6 +30,7 @@ For any task that creates, fixes, tests, audits, refactors, builds, or installs 
 3. Keep `docs/extension-api.md` and `.agents/skills/vbook-extensions/reference/extension-api.md` identical.
 4. Test, build, and install through `.agents/skills/vbook-extensions/scripts/vbook.js` (or `npm run vbook:*`).
 5. Never infer permission to build, install, commit, push, delete, or publish from a request limited to review, documentation, testing, or source edits.
+6. When installing or updating a source on a physical device, read [docs/VBOOK_DEVICE_CONNECTION.md](docs/VBOOK_DEVICE_CONNECTION.md) first: the phone app's web service exposes only `/api/...` (the `/extension/*` dev-server routes are absent), and `POST /api/settings/sources/import` resets the whole source registry while `install {"path": <zip url>}` is safe.
 
 ## Rhino runtime constraints (ES6 safe subset)
 
