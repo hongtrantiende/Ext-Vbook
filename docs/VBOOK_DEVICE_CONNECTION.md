@@ -43,7 +43,7 @@ Hai điều cần nhớ:
 | `GET /api/settings/sources` | `{code, data:{installed[], repos[]}}` — trạng thái nguồn đã cài và repo đang có |
 | `GET /api/settings/sources/store` | Kho nguồn công khai (lớn, vài trăm KB) |
 | `GET /api/sources` | Nguồn đang dùng cho màn đọc |
-| `POST /api/settings/sources/install` `{"path": "<url zip>"}` | **Cài/cập nhật một nguồn, không phá gì.** `path` là URL thẳng tới `plugin.zip` hoặc đường dẫn tệp trên máy. Cùng tên thì app thay bản cũ tại chỗ (kể cả bản cài từ tệp cục bộ). |
+| `POST /api/settings/sources/install` `{"path": "<url zip>"}` | **Cài/cập nhật một nguồn, không phá gì.** `path` là URL thẳng tới `plugin.zip` hoặc đường dẫn tệp trên máy. App nối lại theo **`path`**: cùng `path` thì thay bản cũ tại chỗ, nhưng cùng tên mà `path` khác (ví dụ URL nhánh rồi URL commit-SHA) sẽ tạo **một mục mới song song** — id khác, version khác nhau. |
 | `POST /api/settings/sources/preview` `{"path": "<url zip>"}` | Xem trước một nguồn |
 | `POST /api/settings/repos/add` `{"path": "<url plugin.json>"}` | Thêm repo/catalog |
 | `POST /api/settings/sources/import` (multipart `file=@x.zip`) | **Đã hai lần làm app đặt lại danh mục**: repos 3 → 1, nguồn đã cài 25 → 2. Chỉ dùng khi thật sự cần. |
@@ -85,6 +85,17 @@ Bài học: **luôn dùng `install {"path": <url>}`**, chỉ dùng `import` khi 
 6. `POST /api/settings/sources/install {"path": "<raw url của plugin.zip>"}`.
 7. `GET /api/settings/sources` xác nhận `installedVersion` đã bằng version mới và số nguồn
    không đổi.
+
+Hai bẫy đã trả giá:
+
+- **`build:ext` đọc `src/` nằm cạnh `plugin.json` mà nó build.** Nếu build từ
+  `extensions/<type>/<slug>/` thì phải copy lại **cả `src/`** chứ không chỉ `plugin.json`,
+  nếu không zip vẫn mang script cũ dù manifest đã tăng version. Xác nhận bằng cách so
+  kích thước/SHA từng tệp trong zip với tệp trên đĩa:
+  `python3 -c "import zipfile,hashlib;print(hashlib.sha1(zipfile.ZipFile('.../plugin.zip').read('src/explore.js')).hexdigest())"`.
+- **Số nguồn tăng thêm 1 sau `install` nghĩa là URL cài khác URL đã lưu** (mục cũ vẫn còn,
+  version cũ). API không có route xoá, nên hoặc cài lại bằng đúng `path` cũ, hoặc nhờ người
+  dùng xoá thủ công trong app.
 
 ## 5. Bẫy khi publish qua GitHub
 
