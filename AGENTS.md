@@ -59,7 +59,11 @@ Local repository tooling:
 - Suggest selectors from a live page: `node tools/cli/index.js analyze <url>`
 - Rebuild root catalog: `npm run build:catalog`
 - Verify catalog and ZIP integrity: `npm run ext:verify`
-- Sync upstream skill and templates: `npm run skill:sync`
+- Sync upstream skill and templates: `npm run skill:sync` (upstream wording reintroduces the `.claude` pointer line in `.agents/skills/vbook-extensions/SKILL.md` — repoint it to `.qoder/skills/vbook-extensions/SKILL.md` after every sync)
+
+## Publishing without encryption keys
+
+`tools/encrypt/` reads `VBOOK_V1_SALT`, `VBOOK_V2_*`, and `VBOOK_TOKEN_*` from `.env`; those secrets are not in this repository and come from the vBook admin. Without them, package plain sources (`npm run build:ext -- --plugin <ext-folder>` or `npm run vbook:build`): the app tries to decrypt and silently falls back to plain text, so the extension still works — only source protection is lost. Keep `metadata.encrypt` as `true`; do not invent or hard-code keys.
 
 ## Key documentation
 

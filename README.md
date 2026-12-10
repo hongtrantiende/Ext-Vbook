@@ -103,6 +103,10 @@ node tools/cli/index.js check-env                                # kiểm tra .e
 
 Trước khi phát hành: bump version bằng `npm run ext:edit -- --plugin extensions-src/<type>/<slug> --bump-version`, chạy `ext:validate` + `build:catalog`, rồi `ext:verify`.
 
+Hai thứ cần bên ngoài repo:
+- **Test/build/install qua REST** cần app vBook bật dev server cùng mạng (khai IP:port vào `servers.json`).
+- **Mã hoá nguồn** cần `VBOOK_V1_SALT` / `VBOOK_TOKEN_*` / `VBOOK_V2_*` trong `.env` — cấp bởi admin vBook. Không có thì vẫn đóng gói thường được (`build:ext`), app sẽ tự fallback sang script chưa mã hoá, chỉ mất phần bảo vệ nguồn.
+
 ## 8. Làm việc với AI agent
 
 Repo được thiết kế để agent tự điều hướng:

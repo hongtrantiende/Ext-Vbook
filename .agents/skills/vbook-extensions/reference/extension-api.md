@@ -7,7 +7,7 @@ Extensions are JavaScript files that tell vBook how to fetch content from websit
 1. [Response format](#response-format)
 2. [Extension package](#extension-package) — structure, `plugin.json`, `metadata`, `script`, required scripts
 3. [Settings](#settings) — static config, dynamic `config.js`, connection limits, actions
-4. [Script templates](#script-templates) — `home`, `explore`, `genre`, list scripts, `detail`, `page`, `toc`, `chap`, `track`
+4. [Script templates](#script-templates) — `home`, `explore`, `genre`, list scripts, `filter`, `detail`, `page`, `toc`, `chap`, `track`
    (news / forum: `article`, `posts` — see [News & forum extensions](#news--forum-extensions))
 5. [Video & audio playback](#video--audio-playback) — pipeline, `chap` track list, resolvers (`native` / `auto` / `webview`)
    · [News & forum extensions](#news--forum-extensions) — `article`, `posts`, list item fields, section types
@@ -156,7 +156,8 @@ positionally:
 | `home` | Home page tabs | `execute()` |
 | `explore` | Explore page sections | `execute()` |
 | `genre` | Genre/tag list | `execute()` |
-| `search` | Search items | `execute(query, page)` |
+| `search` | Search items | `execute(query, page, filters)` |
+| `filter` | Optional search filter groups (see [filter.js](#filterjs-optional)) | `execute()` |
 | `detail` | Item detail page | `execute(url)` |
 | `toc` | Chapter list (of one TOC page) | `execute(url)` |
 | `chap` | Chapter content | `execute(url)` |
@@ -197,6 +198,7 @@ omitted from both.
 | `home` | ○ | ○ | ○ | ○ | ○ | ○ | — | — | — |
 | `explore` | ○ | ○ | ○ | ○ | ○ | ○ | — | — | — |
 | `genre` | ○ | ○ | ○ | ○ | ○ | ○ | — | — | — |
+| `filter` | ○ | ○ | ○ | ○ | ○ | ○ | — | — | — |
 | `voice` | — | — | — | — | — | — | ✓ | — | — |
 | `tts` | — | — | — | — | — | — | ✓ | — | — |
 | `language` | — | — | — | — | — | — | — | ✓ | — |
@@ -282,6 +284,8 @@ User-configurable settings declared in the `config` block of `plugin.json`.
 | `list` | User adds/removes free-text rows; value is a JSON array **string** `"[\"a\",\"b\"]"`. A `default` written as a real JSON array shows empty |
 | `database` | Declares a `localDatabase` table named after the key (see [Local database](#local-database)). Not injected as a constant; the settings UI shows the title + row count and opens a list screen with add/edit/delete |
 
+A key named `api_key` can also be linked to one of the user's API key groups — see [API keys](#api-keys-api_key).
+
 **Injection.** Every static key except `mode: "database"` entries is injected into
 each script as a string constant before it runs:
 
@@ -299,6 +303,71 @@ const DOMAIN = "https://mirror.example.com";
 
 A config entry must be an object (or a bare value for the connection keys below); a
 JSON array as an entry breaks the whole extension.
+
+### API keys (`api_key`)
+
+A config entry named **`api_key`** can be linked by the user to one or more of their API
+key groups (Settings → API keys). Nothing links on its own: the user ticks the groups in the
+extension's settings. Unlinked, the entry works like any other (`input` for one typed key,
+`list` for several).
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `provider` | string or array | Optional. Only groups of these services are offered (`gemini`, `openai`, `anthropic`, `deepseek`, `openrouter`, or your own id, e.g. `groq` — the user can make a group for any id). One id, or an array for an extension that talks to several; none = any group |
+
+```json
+"config": {
+  "api_key": { "title": "API key", "mode": "list", "default": "[]", "provider": ["openai", "openrouter", "groq"] }
+}
+```
+
+Linked, `api_key` (the injected constant, and `localConfig.getItem("api_key")`) holds the
+**usable** keys of every linked group — group after group in the order the user linked them,
+each group's in the order it hands them out — in the shape the entry has unlinked, so the same
+parser covers both:
+
+| Entry `mode` | Linked value |
+|---|---|
+| `list` (or a `config.js` entry, not declared statically) | every usable key, as a JSON array string |
+| anything else (`input`) | the first usable key alone — an extension reading one plain key works linked as is |
+
+Beside it, **`api_key_groups`** holds the same keys by group, with each group's service, so an
+extension that talks to several knows which key goes where (an OpenAI key won't open Gemini):
+
+```js
+// [{ "provider": "openai", "name": "Work", "keys": ["sk-…", "sk-…"] }, { "provider": "gemini", … }]
+const groups = JSON.parse(typeof api_key_groups !== "undefined" ? api_key_groups : "[]");
+const gemini = groups.filter(g => g.provider === "gemini").flatMap(g => g.keys);
+```
+
+It is defined only while `api_key` is linked — read it as `typeof api_key_groups !== "undefined"`
+or with `localConfig.getItem("api_key_groups")` (null when unlinked).
+
+Declare `api_key` in the static `config` of `plugin.json` to get the constants; a `config.js`
+entry is read with `localConfig.getItem` only.
+
+Tell the app how a key went with `localConfig.reportApiKey(key, status, message?)`:
+`"quota"` rests the key for a while (left out of the next runs), `"invalid"` turns it off
+until the user turns it on again, `"ok"` clears an earlier error. It returns `false` when
+`api_key` isn't linked or the key isn't in any linked group (typed keys), so calling it always
+is fine.
+
+```js
+const keys = JSON.parse(api_key || "[]");   // mode "list"
+for (const key of keys) {
+    const res = fetch(url, { headers: { "Authorization": "Bearer " + key } });
+    if (res.status === 429) { localConfig.reportApiKey(key, "quota", res.text()); continue; }
+    if (res.status === 401) { localConfig.reportApiKey(key, "invalid", res.text()); continue; }
+    localConfig.reportApiKey(key, "ok");
+    return Response.success(res.json());
+}
+return Response.error("No API key worked");
+```
+
+A round-robin group starts each run on its next key. Keys are stored on the device only
+(not synced, not in the app's backups, and the link itself isn't synced either); an extension
+sees only the groups the user linked to it — but it can read every key in them, so link only
+extensions you trust.
 
 ### Dynamic config script
 
@@ -756,6 +825,7 @@ Returns a paginated list of items.
 |-------|-------------|
 | `query` | The search text, or a filter/category input (e.g. a genre URL passed as `input` from `genre`/`home`). Empty string when the user just browses a tab |
 | `page` | Next-page token — whatever the previous call returned as `data2`. Empty on the first page. Opaque: use a page number, cursor, or full URL as you like |
+| `filters` | `search.js` only, with a [filter.js](#filterjs-optional): the filter the user applied, as a JSON string — see there. Not passed (undefined) without one |
 
 Return the items as `data` and the **next** page token as `data2` (empty string
 when there are no more pages).
@@ -796,6 +866,50 @@ function execute(query, page) {
 | `tag` | string | no | Tag text (e.g. "Completed", "Hot") |
 | `host` | string | no | Base URL for a relative `link` / `cover` (default: extension `source`) |
 | `type` | string | no | Content type of the item, see below |
+
+### filter.js (optional)
+
+Declare `"filter": "filter.js"` in `script` to give the source's search a filter: a button on the
+search screen opens a sheet of the groups it returns. The user picks — one option in a `single`
+group, any number in a `multi` one — and the search runs again on Apply, with what was picked
+passed to `search.js` as its third argument.
+
+```js
+function execute() {
+    return Response.success([
+        { key: "channel", title: "Channel", mode: "single", default: "male",
+          options: [{ title: "Male", value: "male" }, { title: "Female", value: "female" }] },
+        { key: "genre", title: "Genre", mode: "multi",
+          options: [{ title: "Xianxia", value: "xianxia" }, { title: "Urban", value: "urban" }] },
+        { key: "sort", title: "Sort", mode: "single", default: "new",
+          options: [{ title: "Latest", value: "new" }, { title: "Most read", value: "view" }] },
+    ]);
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `key` | string | The group's key in `filters`. A group without one is dropped |
+| `title` | string | Group heading (translated with the list when the source is) |
+| `mode` | string | `single` (one option, the default) or `multi` (any number) |
+| `default` | string / array | Picked when the search opens and after Reset: a value, or for `multi` an array of them. Values not among `options` are ignored |
+| `options` | array | `{ title, value }`; `title` defaults to `value`. A group without options is dropped |
+
+`search.js` then gets `filters` as JSON: a `single` group's value as a string, a `multi` group's
+values as an array; a group with nothing picked is left out. The defaults go with the first search.
+
+```js
+function execute(query, page, filters) {
+    let f = JSON.parse(filters || "{}");
+    // f = { channel: "male", genre: ["xianxia", "urban"], sort: "new" }
+    let url = "https://example.com/search?q=" + query + "&page=" + (page || "1")
+        + "&channel=" + (f.channel || "") + "&genre=" + (f.genre || []).join(",") + "&sort=" + (f.sort || "");
+    // …
+}
+```
+
+The filter is only on the source's own search screen: searching every source at once, and
+migration, call `search.js` without it.
 
 #### Item `type`
 
@@ -1134,6 +1248,12 @@ function execute(data) {
                 data: "https://comment.bilibili.com/123456.xml", // URL, data: URI or raw content (required)
                 type: "bilibili",                                // format, see below; "" = auto-detect
                 label: "Bilibili",                               // display name
+            },
+            {                                // or a segment at a time, as the video plays
+                data: "https://api.bilibili.com/x/v2/dm/web/seg.so?type=1&oid=123456&segment_index={index}",
+                type: "bilibili-proto",
+                label: "Bilibili (live)",
+                segment: 360,                // seconds of video per file
             }
         ],
     });
@@ -1155,7 +1275,7 @@ video player (the audio player shows a generic failure).
 | `timeSkip` | array | Skip ranges `{ fromTime, toTime }` in **integer** ms (intro/outro). Non-integer values drop the entry |
 | `subtitles` | array | Array of objects `{ data, type, label, language }` — `data` required. `data` may be a URL, a `data:` URI or inline subtitle text; only VTT and SRT are parsed; `type` is informational |
 | `audios` | array | Alternate audio tracks `{ data, type, label, language, headers }` — `data` required |
-| `danmaku` | array | Danmaku (bullet comment) sources `{ data, type, label }` — `data` required. A single object, a bare string or an array of strings is also accepted; `danmakuType` (top level) gives the format of bare strings |
+| `danmaku` | array | Danmaku (bullet comment) sources `{ data, type, label, segment }` — `data` required; `segment` (seconds) makes `data` a per-segment template, see below. A single object, a bare string or an array of strings is also accepted; `danmakuType` (top level) gives the format of bare strings |
 | `lyrics` | array | **Audio.** Lyric sources `{ data, type, label, language }` or bare strings (as array elements only). For a single string use `lyric` (+ `lyricType`). The format is detected from content |
 | `drm` | object | ClearKey protection `{ scheme: "clearkey", keys }`; `keys` is EME JWK JSON or `kid:key` hex pairs (a string). Shorthand: `clearKey` / `clearkey: "<keys>"`. Only `clearkey` / `clear-key` is supported — any other scheme is ignored and the stream plays unprotected |
 
@@ -1168,7 +1288,25 @@ Legacy single-value fields are still accepted: `audio` (string), `subtitle` +
 the track's `headers`), a `data:…;base64,…` URI, or the comment file's content itself.
 Gzip / zlib / raw-deflate payloads are decompressed automatically (Bilibili serves
 deflated XML). Danmaku loads after playback starts, so a large file never delays the
-video. Supported `type` values — leave it empty (or unknown) to auto-detect:
+video, and only the source picked in the player is fetched — another one when the user
+switches to it.
+
+A source whose service serves comments in time slices (Bilibili's `seg.so`, 6 minutes
+each) can say so with `segment`: the seconds of video one file covers. `data` is then a
+template, and the player fetches the segment being watched and the next one as the video
+plays — and the one a seek lands in — instead of the whole episode before the first
+comment shows. Placeholders, all integers:
+
+| Placeholder | Value |
+|-------------|-------|
+| `{index}` | The segment's number, from **1** (Bilibili's `segment_index`) |
+| `{start}` | First second of video it covers (`(index - 1) × segment`) |
+| `{end}` | Second it ends at (`index × segment`) |
+
+A segment that loads empty or fails is asked for again the next time the video gets
+there. In the short-video feed only the first segment is fetched.
+
+Supported `type` values — leave it empty (or unknown) to auto-detect:
 
 | `type` (aliases) | Format |
 |--------|--------|
@@ -1183,7 +1321,7 @@ video. Supported `type` values — leave it empty (or unknown) to auto-detect:
 
 Comments are normalised to scrolling / top / bottom lines; scripted effects (Bilibili
 mode 7+, Niconico commands beyond position and colour) are skipped. At most 20,000
-comments per source are kept, thinned evenly across the episode.
+comments per file (per segment for a segmented source) are kept, thinned evenly across it.
 
 ---
 
@@ -1392,6 +1530,7 @@ function execute(url) {
         tags: doc.select(".tags a").map(function(a) { return a.text(); }),
         content: doc.select("article").html(),             // HTML, or Markdown (see content_format)
         content_format: "html",                            // "html" (default) | "markdown"
+        headers: { "Referer": url },                       // optional; for the images, videos and audio in content
         comments: [                                        // optional; like detail's `comments`
             { title: "Comments", input: "id=" + url, script: "comments.js" }
         ]
@@ -1405,6 +1544,7 @@ function execute(url) {
 | `tags` | Array of strings |
 | `content` | The article body (HTML or Markdown). Images, tables, lists, quotes, code and embeds are drawn by the app |
 | `content_format` | `html` (default) or `markdown` |
+| `headers` | Request headers (`Referer`, `Cookie`, `User-Agent`…) for every image, `<video>` and `<audio>` in `content`, and for `cover`; also used when an image is opened in the viewer. Embeds (YouTube…) are not affected |
 | `comments` | Array of `{ title, input, script }`; each is a comment source, exactly like [`comments` in detail.js](#detailjs): `script` is called as `execute(input, next)`, a non-empty `data2` is the next page's token |
 
 ### posts.js (forum)
@@ -1422,6 +1562,14 @@ return Response.success({ posts: posts, page: 3, total_pages: 12 }, hasNext ? "4
 ```
 
 Without `total_pages` the app only loads page after page (no page number, no jump).
+
+Images, `<video>` and `<audio>` in the posts are fetched with request headers when you give them: `headers` on
+the object form (`{ posts, page, total_pages, headers }`) for the whole page, and/or `headers` on a post for its
+own (merged over the page's). Embeds (YouTube…) are not affected.
+
+```js
+return Response.success({ posts: posts, page: 3, total_pages: 12, headers: { "Referer": url } }, hasNext ? "4" : "");
+```
 
 ```js
 function execute(url, page) {
@@ -2297,6 +2445,12 @@ function execute() {
     ]);
 }
 ```
+
+A book whose language is the target language is shown untranslated — unless the
+source language chosen for it is a *variant* of the target with its own id, e.g.
+`{ id: "vi-convert", name: "Việt Convert", type: "from" }` for a Vietnamese convert
+the engine rewrites into fluent Vietnamese. `translate.js` then receives that id as
+`from`.
 
 **model.js** (optional) — return the backends/models that the user can choose:
 

@@ -14,13 +14,18 @@ Type-specific rules beyond `extension-api.md`. Templates (`templates/<type>/`) a
 - Prefer `native` `.m3u8`/`.mp4`, then `auto` (sniffs an embed page; fails if no media, no webview fallback), `webview` only when both fail.
 - Embed plays only in its own player (sniffed URLs 404 natively) → `webview` JSON with an `embed` page URL; app embeds it at once, skipping the headless attempt.
 - Formats: `series`, `stream`, `short`. Stream/short list items may bypass detail via matching item types; short sections use `shape: "short"`.
-- Return episode-matched `danmaku` sources in `track` when available (API formats).
+- Return episode-matched `danmaku` sources in `track` when available (API formats). Service serving comments in time slices (Bilibili `seg.so`) → `segment` (seconds per file) + `data` template with `{index}` (from 1) / `{start}` / `{end}`.
 
 ## Audio
 
 - Requires `chap` → `track`, but only the first entry with non-blank `data` is used (no server picker). Wrap even one source as `[{title, data}]`.
 - Player reads only `data`, `headers`, `audios[0]`, `lyrics` from `track` (no resolver `type`) → `data` must be directly playable media.
 - Detail format `album` or `audio`. Lyrics in `track.lyrics` (LRC/VTT/plain), never subtitles.
+
+## Search filters
+
+- Optional `filter.js` (`"filter": "filter.js"` in `script`) → `execute()` returns groups `{ key, title, mode: "single"|"multi", default, options: [{ title, value }] }`.
+- `search.js` then gets a 3rd arg `filters` = JSON string (`single` → string, `multi` → array; unpicked groups left out). Parse with `JSON.parse(filters || "{}")`: global search and migration call `search.js` without it.
 
 ## News and forum
 
@@ -31,6 +36,7 @@ Type-specific rules beyond `extension-api.md`. Templates (`templates/<type>/`) a
   - Each post: stable `id` (else `floor`) — duplicates across pages drop; `user.name` required, other `user` fields optional.
 - List items: usual fields + news/forum extras (`author`, `time`, `avatar`, `replies`, `views`, `board`, `last_post`, `pinned`/`locked`/`hot`, `threads`/`posts`): API "List item fields". Board `link`/`action` normally opens a thread list (`type: "list"`).
 - Explore section types: `news_hero`, `news_list`, `board_list`, `thread_list` (`chip` etc. still work).
+- Media in `content` (images, `<video>`, `<audio>`, and `cover`) needing a `Referer`/`Cookie` → `headers`: on the article object; for posts on `{ posts, page, total_pages, headers }` (page-wide) and/or a post (merged over the page's). Embeds unaffected.
 - Leave embeds in `content` as the site has them; unsupported iframes are dropped → turn them into links (API "Embeds").
 - TTS reads `content` (forum thread one page at a time) → write real paragraphs.
 
@@ -45,11 +51,16 @@ Type-specific rules beyond `extension-api.md`. Templates (`templates/<type>/`) a
 - Declare `language` and `translate`; `model`, `style` optional. Language IDs per API.
 - `support_auto_detect`, `max_line`, `max_length` are bare values. Credentials = ordinary input settings.
 - User picks via reserved `localConfig` keys `translate_model`, `translate_style`, `translate_from_language`, `translate_to_language`; keep a fallback (unset → `null` or your `defaultValue`).
+- A book already in the target language is shown untranslated unless its source language is a variant with its own id (e.g. `{ id: "vi-convert", name: "Việt Convert", type: "from" }`); `translate.js` then gets that id as `from`.
 
 ## AI
 
 - Declare `chatStream`. Provider URL, key, model in config.
 - Stream with `fetch(..., {stream:true})`, `readLine()`, `ai.emitToken(...)`, or return one complete non-empty response for a non-streaming provider.
+
+## API keys (any type)
+
+- Config entry named `api_key` (static `plugin.json.config`, optional `provider` string or array) can be linked by the user to API key groups → the constant holds every linked group's usable keys in the entry's own shape (same parser). `api_key_groups` = JSON `[{ provider, name, keys }]`, defined only while linked (`typeof api_key_groups !== "undefined"` or `localConfig.getItem("api_key_groups")`). Details: API "API keys (`api_key`)".
 
 ## Shared navigation/detail
 
