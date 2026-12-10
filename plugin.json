@@ -14,6 +14,17 @@
       "description": "Phim ngắn tu tiên thuyết minh và lồng tiếng Việt trên tutienhoi.com: tìm kiếm, thể loại, bảng xếp hạng, phụ đề Việt.",
       "type": "video",
       "locale": "vi"
+    },
+    {
+      "name": "Manga18FX",
+      "author": "hongtrantiende",
+      "path": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/comic/manga18fx/plugin.zip",
+      "version": 1,
+      "source": "https://manga18fx.com",
+      "icon": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/comic/manga18fx/icon.png",
+      "description": "Truyện tranh 18+ trên manga18fx.com — manhwa, manhua, manga, bản uncensored và manhwa raw. Tìm kiếm theo tên, 23 thể loại, bảng Hot / Mới cập nhật, truyện liên quan.\n\nGHI CHÚ NGUỒN (WordPress + giao diện Madara). (1) Domain manga18fx.com bị chặn SNI trên một số mạng Việt Nam: bắt tay TLS chết ngay ở ClientHello, còn img01.manga18fx.com trỏ về đúng IP Cloudflare đó. Nên mọi trang HTML được nối tới img01 với header Host = manga18fx.com — Cloudflare chọn zone theo Host chứ không theo SNI. (2) Ảnh chia hai loại: cover /webtoon/ mà img01 tự phục vụ thì vẽ trực tiếp, host ảnh khác (img02...) đi qua image.js, cũng nối img01 nhưng đổi Host theo host của ảnh và trả base64 thô. Đuôi #script=image.js chỉ là ký hiệu cho app, phần sau # không gửi lên server. (3) Danh sách chương xếp mới nhất trước nên toc.js đảo lại; ảnh chương nằm ở .page-break img với data-src vì trang lazy-load. (4) Phân trang: trang chủ /page/N, thể loại và tìm kiếm ?page=N, 24 truyện mỗi trang; trang vượt giới hạn vẫn trả 200 nhưng chỉ còn 5-8 mục nên search.js dừng khi dưới 24. (5) Site có modal xác nhận tuổi nhưng nội dung nằm sẵn trong HTML nên không cần cookie.",
+      "type": "comic",
+      "locale": "vi"
     }
   ]
 }
