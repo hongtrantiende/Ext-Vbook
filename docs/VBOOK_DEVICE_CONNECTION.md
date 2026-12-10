@@ -46,7 +46,17 @@ Hai điều cần nhớ:
 | `POST /api/settings/sources/install` `{"path": "<url zip>"}` | **Cài/cập nhật một nguồn, không phá gì.** `path` là URL thẳng tới `plugin.zip` hoặc đường dẫn tệp trên máy. Cùng tên thì app thay bản cũ tại chỗ (kể cả bản cài từ tệp cục bộ). |
 | `POST /api/settings/sources/preview` `{"path": "<url zip>"}` | Xem trước một nguồn |
 | `POST /api/settings/repos/add` `{"path": "<url plugin.json>"}` | Thêm repo/catalog |
-| `POST /api/settings/sources/import` (multipart `file=@x.zip`) | **Nguy hiểm: app đặt lại toàn bộ danh mục.** Có lần import làm repos 3 → 1 và nguồn đã cài 25 → 2. Chỉ dùng khi không còn cách khác. |
+| `POST /api/settings/sources/import` (multipart `file=@x.zip`) | **Đã hai lần làm app đặt lại danh mục**: repos 3 → 1, nguồn đã cài 25 → 2. Chỉ dùng khi thật sự cần. |
+
+Hai lưu ý an toàn:
+
+- **Chụp `GET /api/settings/sources` trước mọi `POST`** và giữ lại JSON — nó là bản duy nhất
+  cho phép khôi phục (`path` của từng nguồn).
+- **Một `POST /api/settings/sources/install` bị Cloudflare 524 (origin timeout) cũng có thể để
+  lại trạng thái đặt lại một phần**: có lần sau đó repos còn 1 và chính nguồn vừa cài biến mất.
+  Vì vậy sau mỗi lệnh ghi, luôn đọc lại `GET /api/settings/sources` và so với ảnh chụp trước khi
+  báo thành công. Khôi phục rất nhanh: `repos/add` cho từng repo thiếu rồi `install` lại theo
+  `path` đã lưu.
 
 Không có route xóa/gỡ/toggle: `remove|delete|uninstall|disable|enable|toggle|update|edit` đều
 404, `DELETE`/`PUT` cũng vậy. Muốn bỏ một nguồn phải làm tay trong app.
