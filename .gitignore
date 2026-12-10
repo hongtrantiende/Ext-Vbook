@@ -27,6 +27,7 @@ encrypt.zip
 
 # Local tooling, IDE & AI notes
 .vscode/
+.qoder/settings.local.json
 .vercel/
 .apk/
 .codebase/

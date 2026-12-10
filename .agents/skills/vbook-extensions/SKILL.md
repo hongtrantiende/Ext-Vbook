@@ -6,7 +6,7 @@ description: Create, fix, test, audit, refactor, build, or install vBook extensi
 # vBook extensions
 
 Canonical, vendor-neutral skill. Resolve links relative to this file.
-`.claude/skills/vbook-extensions/SKILL.md` is only a compatibility pointer; never duplicate this skill there.
+`.qoder/skills/vbook-extensions/SKILL.md` is only a compatibility pointer; never duplicate this skill there.
 
 ## Route (read exactly one mode)
 

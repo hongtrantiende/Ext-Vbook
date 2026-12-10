@@ -1,6 +1,6 @@
 # Repository agent guidance
 
-Canonical, vendor-neutral instructions for all AI agents working in `vbook-tool`. Every compatibility file (`CLAUDE.md`, `.claude/skills/vbook-extensions/SKILL.md`) points here. Do not duplicate these rules elsewhere.
+Canonical, vendor-neutral instructions for all AI agents working in this repository. Every compatibility file (`.qoder/skills/vbook-extensions/SKILL.md`) points here. Do not duplicate these rules elsewhere.
 
 ## Engineering principles
 

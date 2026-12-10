@@ -1,6 +1,6 @@
 # Bảng câu lệnh prompt mẫu cho AI Agent (Prompt engineering cheatsheet)
 
-Tài liệu này cung cấp các mẫu câu lệnh ngắn gọn, chuẩn hóa theo 5 chế độ (`CREATE`, `FIX`, `TEST`, `AUDIT`, `REFACTOR`) của skill chuẩn để giao việc cho các AI Agent (Antigravity, Claude Code, Codex, Cursor).
+Tài liệu này cung cấp các mẫu câu lệnh ngắn gọn, chuẩn hóa theo 5 chế độ (`CREATE`, `FIX`, `TEST`, `AUDIT`, `REFACTOR`) của skill chuẩn để giao việc cho các AI Agent (Qoder, Antigravity, Codex, Cursor).
 
 > [!NOTE]
 > Toàn bộ quy tắc kiến trúc, ràng buộc Rhino ES6 Safe Mode và đường dẫn CLI đã được nạp tự động qua [`AGENTS.md`](../AGENTS.md) và [`.agents/skills/vbook-extensions/SKILL.md`](../.agents/skills/vbook-extensions/SKILL.md). Bạn chỉ cần gửi câu lệnh ngắn nêu rõ **mục tiêu**, **đường dẫn hoặc URL**, và **phạm vi cho phép** theo các mẫu dưới đây.

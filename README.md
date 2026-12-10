@@ -36,13 +36,13 @@ npm run vbook:connect
 
 ```
 .agents/skills/vbook-extensions/   Skill chuẩn (SKILL.md, modes/, reference/, scripts/vbook.js, templates/)
-.claude/skills/vbook-extensions/   File pointer tương thích Claude Code
+.qoder/skills/vbook-extensions/    SKILL.md trỏ đường dò cho Qoder
 docs/                              API contract, Rhino guide, CLI workflow, verify checklist...
 tools/                             CLI repo: scaffold, validate, build, catalog, encrypt
 templates/                         Scaffold 9 type mà `ext:create` copy vào nguồn mới
 extensions-src/<type>/<slug>/      NGUỒN ĐANG LÀM (plugin.json + src/ + icon.png) — gitignore
 extensions/<type>/<slug>/          BẢN PHÁT HÀNH — chỉ plugin.zip + icon.png
-AGENTS.md / CLAUDE.md              Instructions cho AI agent
+AGENTS.md                          Instructions cho AI agent
 ```
 
 Quy tắc quan trọng: code nguồn phát triển trong `extensions-src/` (private), thư mục `extensions/` chỉ chứa package đã build để phân phối.
@@ -100,8 +100,8 @@ Trước khi phát hành: tăng `metadata.version` thêm 1 trong `extensions-src
 
 Repo được thiết kế để agent tự điều hướng:
 
-1. Agent đọc [AGENTS.md](AGENTS.md) (hoặc [CLAUDE.md](CLAUDE.md) → trỏ về cùng một chỗ).
-2. `AGENTS.md` trỏ tới [`.agents/skills/vbook-extensions/SKILL.md`](.agents/skills/vbook-extensions/SKILL.md).
+1. Qoder nạp skill project-level từ [`.qoder/skills/vbook-extensions/SKILL.md`](.qoder/skills/vbook-extensions/SKILL.md) (tự kích hoạt theo mô tả, hoặc gọi tay `/vbook-extensions`).
+2. File đó chỉ trỏ về skill chuẩn [`.agents/skills/vbook-extensions/SKILL.md`](.agents/skills/vbook-extensions/SKILL.md); quy chuẩn repo nằm ở [AGENTS.md](AGENTS.md).
 3. `SKILL.md` chọn đúng **một** mode: `create` / `fix` / `test` / `audit` / `refactor`, rồi chỉ nạp phần tài liệu cần thiết.
 
 Vì vậy khi yêu cầu "viết nguồn cho trang X", chỉ cần đưa URL thật — agent sẽ scaffold, implement từng script và test live theo skill.

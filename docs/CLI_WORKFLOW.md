@@ -18,7 +18,7 @@ Kho lưu trữ được chia thành các phân vùng độc lập nhằm tách b
 | **Catalog gốc** | `plugin.json`, `README.md` | Chỉ mục tổng hợp toàn bộ extension công khai (sinh tự động qua `npm run build:catalog`, giữ nguyên URL `extensions/<type>/<slug>/plugin.zip` và `icon.png`) | Được theo dõi (`tracked`) |
 | **Bộ khung mẫu** | `templates/<type>/` | Mẫu khởi tạo chuẩn cho 9 loại extension chính thức (đồng bộ từ skill chuẩn) | Được theo dõi (`tracked`) |
 | **Công cụ CLI và mã hóa** | `tools/cli/`, `tools/encrypt/`, `tools/build-vsix.js` | Bộ lệnh phát triển, kiểm thử, kiểm tra AST, đóng gói và bảo vệ mã nguồn | Được theo dõi (`tracked`) |
-| **Skill và điều hướng AI** | `.agents/skills/vbook-extensions/`, `AGENTS.md`, `CLAUDE.md` | Nguồn hướng dẫn duy nhất cho các AI Agent và script REST CLI chuẩn `vbook.js` | Được theo dõi (`tracked`, trừ `servers.json` và `decisions.md`) |
+| **Skill và điều hướng AI** | `.agents/skills/vbook-extensions/`, `.qoder/skills/vbook-extensions/`, `AGENTS.md` | Nguồn hướng dẫn duy nhất cho các AI Agent và script REST CLI chuẩn `vbook.js` | Được theo dõi (`tracked`, trừ `servers.json` và `decisions.md`) |
 | **Tài liệu dự án** | `docs/` | Đặc tả API upstream và tài liệu kỹ thuật nội bộ | Được theo dõi (`tracked`) |
 | **Không gian cá nhân** | `.private/` | Chứa extension thử nghiệm riêng tư và kho mã nguồn tham khảo (`code-reference/`) | Bị bỏ qua (`gitignored`) |
 | **Kho riêng Gitea** | `.tea-ext/` | Chứa extension đóng gói riêng cho máy chủ Gitea cá nhân | Bị bỏ qua (`gitignored`) |
