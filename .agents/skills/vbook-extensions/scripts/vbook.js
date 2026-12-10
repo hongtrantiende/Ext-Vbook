@@ -32,6 +32,26 @@ function die(msg) { console.error("ERROR: " + msg); process.exit(1); }
 // the repo it is invoked from — resolve everything against the current working dir.
 function repoRoot() { return process.cwd(); }
 
+// Basic auth for a dev server reached through a proxy (Caddy/nginx). Credentials come
+// from the server URL userinfo (https://user:pass@host) or VBOOK_AUTH_USER/VBOOK_AUTH_PASS.
+function authHeaderFor(u) {
+  const user = u.username ? decodeURIComponent(u.username) : (process.env.VBOOK_AUTH_USER || "");
+  const pass = u.password ? decodeURIComponent(u.password) : (process.env.VBOOK_AUTH_PASS || "");
+  if (!user) return null;
+  return "Basic " + Buffer.from(user + ":" + pass).toString("base64");
+}
+
+// Keep credentials out of terminal output.
+function redact(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    if (!u.username && !u.password) return urlStr;
+    u.username = "***";
+    u.password = "";
+    return u.toString();
+  } catch (e) { return urlStr; }
+}
+
 // One HTTP request returning the raw response body as text (+ status).
 function request(method, urlStr, bodyObj) {
   return new Promise(function (resolve, reject) {
@@ -39,6 +59,8 @@ function request(method, urlStr, bodyObj) {
     const lib = u.protocol === "https:" ? https : http;
     const body = bodyObj != null ? JSON.stringify(bodyObj) : null;
     const headers = { "Accept": "application/json" };
+    const auth = authHeaderFor(u);
+    if (auth) headers["Authorization"] = auth;
     if (body != null) {
       headers["Content-Type"] = "application/json";
       headers["Content-Length"] = Buffer.byteLength(body);
@@ -72,6 +94,8 @@ function requestTimeout(method, urlStr, bodyObj, timeoutMs) {
     const lib = u.protocol === "https:" ? https : http;
     const body = bodyObj != null ? JSON.stringify(bodyObj) : null;
     const headers = { "Accept": "application/json" };
+    const auth = authHeaderFor(u);
+    if (auth) headers["Authorization"] = auth;
     if (body != null) {
       headers["Content-Type"] = "application/json";
       headers["Content-Length"] = Buffer.byteLength(body);
@@ -181,10 +205,13 @@ function classify(run, srcHost) {
 }
 
 // Probe one server's GET /connect. Returns { ok, device, error } — never throws.
+// A dead remote tunnel (cloudflared gone, app asleep) would otherwise hang forever,
+// so the handshake is capped; override with VBOOK_CONNECT_TIMEOUT (ms).
 async function probeServer(server) {
   let res;
+  const probeMs = Number(process.env.VBOOK_CONNECT_TIMEOUT) || 15000;
   try {
-    res = await request("GET", new URL("/connect", server).toString());
+    res = await requestTimeout("GET", new URL("/connect", server).toString(), null, probeMs);
   } catch (e) {
     return { ok: false, error: e.message };
   }
@@ -217,11 +244,11 @@ async function resolveServer(explicit) {
   if (explicit) {
     const r = await probeServer(explicit);
     if (!r.ok) {
-      die("cannot reach vBook server at " + explicit + " (" + r.error + ").\n" +
+      die("cannot reach vBook server at " + redact(explicit) + " (" + r.error + ").\n" +
           "  -> On the phone, open the vBook app and turn ON debug/dev mode (starts the local server),\n" +
           "     then re-run with --server http://<ip>:<port> (or set VBOOK_SERVER).");
     }
-    console.log("[connect] device: " + (r.device || "(unknown)") + "  @ " + explicit);
+    console.log("[connect] device: " + (r.device || "(unknown)") + "  @ " + redact(explicit));
     return explicit;
   }
 
@@ -242,11 +269,11 @@ async function resolveServer(explicit) {
     const server = list[i];
     const r = await probeServer(server);
     if (r.ok) {
-      console.log("[connect] device: " + (r.device || "(unknown)") + "  @ " + server +
+      console.log("[connect] device: " + (r.device || "(unknown)") + "  @ " + redact(server) +
                   (failures.length ? "  (skipped " + failures.length + " unreachable)" : ""));
       return server;
     }
-    failures.push(server + " -> " + r.error);
+    failures.push(redact(server) + " -> " + r.error);
   }
   die("none of the " + list.length + " server(s) in servers.json responded:\n" +
       failures.map(function (f) { return "  - " + f; }).join("\n") + "\n" +

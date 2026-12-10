@@ -36,6 +36,14 @@ Kiểm tra kết nối:
 npm run vbook:connect
 ```
 
+Nếu app nằm ở mạng khác (agent trên cloud, điện thoại 4G…), trỏ cầu nối vào dev server qua proxy có Basic auth và ghi cả credential vào `servers.json`:
+
+```
+https://user:pass@<ten>.trycloudflare.com
+```
+
+Hoặc dùng `--server https://<host>` kèm `VBOOK_AUTH_USER` / `VBOOK_AUTH_PASS` trong `.env`. Credential **chỉ** nằm trong `servers.json` / `.env` (cả hai đã gitignore) — không đưa vào file nào bị commit.
+
 ## 4. Cấu trúc repo
 
 ```

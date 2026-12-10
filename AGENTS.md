@@ -61,6 +61,14 @@ Local repository tooling:
 - Verify catalog and ZIP integrity: `npm run ext:verify`
 - Sync upstream skill and templates: `npm run skill:sync` (upstream wording reintroduces the `.claude` pointer line in `.agents/skills/vbook-extensions/SKILL.md` — repoint it to `.qoder/skills/vbook-extensions/SKILL.md` after every sync)
 
+## Remote dev server (Caddy + cloudflared)
+
+`scripts/vbook.js` sends HTTP Basic auth when the server URL carries userinfo (`https://user:pass@host`), or when `VBOOK_AUTH_USER` / `VBOOK_AUTH_PASS` are set in the environment; every printed URL is redacted. Keep credentials in `servers.json` or `.env` only — both are gitignored. Never put a URL with credentials, a password, or an access code in `AGENTS.md`, `README.md`, or any other tracked file.
+
+Symptom map for a remote server: `401` = wrong/rotated password (ask for a fresh credential block); `530` or `1033` = tunnel gone, cloudflared issues a **new hostname**; a request that hangs with no response = the app's web service is off or the phone slept (enable it and keep the screen awake).
+
+`npm run skill:sync` replaces `scripts/vbook.js` with the upstream copy, so re-apply this Basic-auth patch after every sync.
+
 ## Publishing without encryption keys
 
 `tools/encrypt/` reads `VBOOK_V1_SALT`, `VBOOK_V2_*`, and `VBOOK_TOKEN_*` from `.env`; those secrets are not in this repository and come from the vBook admin. Without them, package plain sources (`npm run build:ext -- --plugin <ext-folder>` or `npm run vbook:build`): the app tries to decrypt and silently falls back to plain text, so the extension still works — only source protection is lost. Keep `metadata.encrypt` as `true`; do not invent or hard-code keys.
