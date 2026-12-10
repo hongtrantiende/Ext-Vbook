@@ -2,8 +2,6 @@
 
 Repo này chứa **skill + CLI toolchain** dùng để viết nguồn mở rộng cho app [vBook](https://vbookapp.com/): template theo từng type, tài liệu API/runtime, REST CLI để test – build – cài vào app, và bộ hướng dẫn cho AI agent.
 
----
-
 ## 1. Link nguồn
 
 ```
@@ -11,8 +9,6 @@ https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/plugin.json
 ```
 
 Dán vào app vBook: **Cài đặt → Nguồn mở rộng → Thêm nguồn từ link**.
-
----
 
 ## 2. Yêu cầu
 
@@ -47,7 +43,7 @@ npm run vbook:connect
 .qoder/skills/vbook-extensions/    SKILL.md trỏ đường dò cho Qoder
 docs/                              API contract, Rhino guide, CLI workflow, verify checklist...
 tools/                             CLI repo: scaffold, validate, build, catalog, encrypt
-templates/                         Scaffold 9 type mà `ext:create` copy vào nguồn mới
+templates/                         Scaffold từng type mà `ext:create` copy vào nguồn mới
 plugin.json                        CATALOG công khai (link nguồn ở mục 1)
 extensions-src/<type>/<slug>/      NGUỒN ĐANG LÀM (plugin.json + src/ + icon.png) — gitignore
 extensions/<type>/<slug>/          BẢN PHÁT HÀNH — chỉ plugin.zip + icon.png
@@ -76,6 +72,8 @@ Type hợp lệ và script bắt buộc:
 | `translate` | `language`, `translate` |
 | `ai` | `chatStream` |
 
+`chinese_novel` không có template riêng — `ext:create --type chinese_novel` dùng template của `novel`.
+
 Các script tuỳ chọn (`home`, `explore`, `genre`, `search`, `similar`, `comments`, `page`, `cover`) giữ lại chỉ khi website thực sự hỗ trợ — xoá khỏi cả `src/` lẫn `plugin.json.script` nếu không dùng.
 
 Quy trình đầy đủ từng bước: [.agents/skills/vbook-extensions/modes/create.md](.agents/skills/vbook-extensions/modes/create.md).
@@ -103,7 +101,7 @@ node tools/cli/index.js analyze "https://domain.com/truyen/..."  # gợi ý sele
 node tools/cli/index.js check-env                                # kiểm tra .env thiếu key nào
 ```
 
-Trước khi phát hành: tăng `metadata.version` thêm 1 trong `extensions-src/.../plugin.json`, chạy `ext:validate` + `build:catalog`, rồi `ext:verify`.
+Trước khi phát hành: bump version bằng `npm run ext:edit -- --plugin extensions-src/<type>/<slug> --bump-version`, chạy `ext:validate` + `build:catalog`, rồi `ext:verify`.
 
 ## 8. Làm việc với AI agent
 

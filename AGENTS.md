@@ -53,8 +53,10 @@ Official REST-API CLI:
 
 Local repository tooling:
 
-- Scaffold extension: `npm run ext:create -- --name <name> --source <url> --type <novel|comic|video|audio|news|forum|tts|translate|ai>`
+- Scaffold extension: `npm run ext:create -- --name <name> --source <url> --type <novel|comic|chinese_novel|video|audio|news|forum|tts|translate|ai>` (`chinese_novel` scaffolds from the `novel` template)
+- Edit metadata / bump version: `npm run ext:edit -- --plugin <ext-folder> [--bump-version]`
 - Validate manifest and Rhino AST: `npm run ext:validate -- --plugin <ext-folder>`
+- Suggest selectors from a live page: `node tools/cli/index.js analyze <url>`
 - Rebuild root catalog: `npm run build:catalog`
 - Verify catalog and ZIP integrity: `npm run ext:verify`
 - Sync upstream skill and templates: `npm run skill:sync`
@@ -69,5 +71,5 @@ Local repository tooling:
 - Target website decryption cookbook: [`docs/DECRYPTION_PATTERNS.md`](docs/DECRYPTION_PATTERNS.md)
 - Extension source protection and ZIP decoding: [`docs/SOURCE_OBFUSCATION_GUIDE.md`](docs/SOURCE_OBFUSCATION_GUIDE.md)
 - Contribution and pre-commit policy: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
-- VS Code Tester companion guide: [`docs/VSCODE_TESTER.md`](docs/VSCODE_TESTER.md)
+- VS Code Tester companion guide: [`docs/VSCODE_TESTER.md`](docs/VSCODE_TESTER.md) — optional VS Code side panel; its source (`vbook-vscode-tester/`) is not tracked here, so `npm run build:vsix` only works after you add that source
 - AI prompt engineering cheatsheet: [`docs/PROMPT_TEMPLATE.md`](docs/PROMPT_TEMPLATE.md)
