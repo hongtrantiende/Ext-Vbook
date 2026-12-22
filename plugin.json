@@ -5,17 +5,6 @@
   },
   "data": [
     {
-      "name": "Tu Tiên Hội",
-      "author": "hongtrantiende",
-      "path": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/video/tutien-hoi/plugin.zip",
-      "version": 15,
-      "source": "https://tutienhoi.com",
-      "icon": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/video/tutien-hoi/icon.png",
-      "description": "Phim ngắn tu tiên thuyết minh và lồng tiếng Việt trên tutienhoi.com: tìm kiếm, thể loại, bảng xếp hạng, phụ đề Việt.",
-      "type": "video",
-      "locale": "vi"
-    },
-    {
       "name": "Manga18FX",
       "author": "hongtrantiende",
       "path": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/comic/manga18fx/plugin.zip",
