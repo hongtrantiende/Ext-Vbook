@@ -19,7 +19,7 @@
       "name": "Novela Wed",
       "author": "hongtrantiende",
       "path": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/novel/novela-web/plugin.zip",
-      "version": 1,
+      "version": 2,
       "source": "https://novelaweb.online",
       "icon": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/novel/novela-web/icon.png",
       "description": "Đọc truyện chữ trên Novela Wed: tìm kiếm theo từ khoá, mở sách từ kết quả, đọc tiếp kệ sách của bạn và xem toàn bộ danh mục chương.",
