@@ -14,6 +14,17 @@
       "description": "Truyện tranh 18+ trên manga18fx.com — manhwa, manhua, manga uncensored và manhwa raw. Có tìm kiếm, 23 thể loại, danh sách Đang hot và Mới cập nhật.",
       "type": "comic",
       "locale": "vi"
+    },
+    {
+      "name": "Novela Wed",
+      "author": "hongtrantiende",
+      "path": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/novel/novela-web/plugin.zip",
+      "version": 1,
+      "source": "https://novelaweb.online",
+      "icon": "https://raw.githubusercontent.com/hongtrantiende/ext-vbook/main/extensions/novel/novela-web/icon.png",
+      "description": "Đọc truyện chữ trên Novela Wed: tìm kiếm theo từ khoá, mở sách từ kết quả, đọc tiếp kệ sách của bạn và xem toàn bộ danh mục chương.",
+      "type": "novel",
+      "locale": "vi"
     }
   ]
 }
